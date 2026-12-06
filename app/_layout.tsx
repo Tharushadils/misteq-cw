@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { MistakeProvider } from '../src/context/MistakeContext';
 
 function RootNavigator() {
   const { user, loading } = useAuth();
@@ -40,7 +41,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <RootNavigator />
+        <MistakeProvider>
+          <RootNavigator />
+        </MistakeProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );
@@ -54,3 +57,4 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF7417',
   },
 });
+
