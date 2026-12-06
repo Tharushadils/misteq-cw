@@ -15,7 +15,7 @@ async function writeList<T>(key: string, data: T[]): Promise<void> {
 }
 
 export const storageService = {
-  // --- SUBJECTS ---
+  
   async getSubjects(userId: string): Promise<Subject[]> {
     const all = await readList<Subject>(SUBJECTS_KEY);
     return all
@@ -68,7 +68,7 @@ export const storageService = {
     await writeList(MODULES_KEY, modules.filter((m) => m.subjectId !== subjectId));
   },
 
-  // --- MODULES ---
+  
   async getModules(subjectIds: string[]): Promise<Module[]> {
     const all = await readList<Module>(MODULES_KEY);
     return all
@@ -102,7 +102,7 @@ export const storageService = {
     await writeList(MODULES_KEY, modules.filter((m) => m.id !== moduleId));
   },
 
-  // --- QUESTIONS ---
+  
   async getQuestions(userId: string): Promise<Question[]> {
     const all = await readList<Question>(QUESTIONS_KEY);
     return all
