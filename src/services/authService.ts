@@ -10,6 +10,24 @@ export const authService = {
     return data ? JSON.parse(data) : null;
   },
 
+  async updateProfile(uid: string, newName: string): Promise<User> {
+    const trimmed = newName.trim();
+    if (!trimmed) throw new Error('Name cannot be empty.');
+
+    const usersRaw = await AsyncStorage.getItem(USERS_KEY);
+    const users: User[] = usersRaw ? JSON.parse(usersRaw) : [];
+
+    const idx = users.findIndex((u) => u.uid === uid);
+    if (idx === -1) throw new Error('User not found.');
+
+    users[idx] = { ...users[idx], name: trimmed };
+    await AsyncStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+    const { password: _, ...safeUser } = users[idx];
+    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
+    return safeUser;
+  },
+
   async register(name: string, email: string, password: string): Promise<User> {
     const normalizedEmail = email.trim().toLowerCase();
     const rawUsers = await AsyncStorage.getItem(USERS_KEY);
