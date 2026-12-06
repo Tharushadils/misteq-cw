@@ -1,143 +1,143 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import { Module, Question, Subject } from '../types/models';
+import { db } from './firebaseConfig';
 
-const SUBJECTS_KEY = '@misteq_subjects';
-const MODULES_KEY = '@misteq_modules';
-const QUESTIONS_KEY = '@misteq_questions';
+const SUBJECTS_COL = 'subjects';
+const MODULES_COL = 'modules';
+const QUESTIONS_COL = 'questions';
 
-async function readList<T>(key: string): Promise<T[]> {
-  const raw = await AsyncStorage.getItem(key);
-  return raw ? JSON.parse(raw) : [];
-}
-
-async function writeList<T>(key: string, data: T[]): Promise<void> {
-  await AsyncStorage.setItem(key, JSON.stringify(data));
+function stripUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== undefined)
+  ) as Partial<T>;
 }
 
 export const storageService = {
-  
+  //  SUBJECTS 
   async getSubjects(userId: string): Promise<Subject[]> {
-    const all = await readList<Subject>(SUBJECTS_KEY);
-    return all
-      .filter((s) => s.userId === userId)
+    const q = query(collection(db, SUBJECTS_COL), where('userId', '==', userId));
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<Subject, 'id'>) }))
       .sort((a, b) => b.createdAt - a.createdAt);
   },
 
   async createSubject(userId: string, name: string, color: string): Promise<Subject> {
-    const all = await readList<Subject>(SUBJECTS_KEY);
-    const newSubject: Subject = {
-      id: `sub_${Date.now()}`,
+    const payload = {
       userId,
       name: name.trim(),
       color,
       createdAt: Date.now(),
     };
-    await writeList(SUBJECTS_KEY, [newSubject, ...all]);
-    return newSubject;
+    const ref = await addDoc(collection(db, SUBJECTS_COL), payload);
+    return { id: ref.id, ...payload };
   },
 
   async updateSubject(id: string, name: string, color: string): Promise<Subject> {
-    const all = await readList<Subject>(SUBJECTS_KEY);
-    let updated: Subject | undefined;
-    const next = all.map((s) => {
-      if (s.id === id) {
-        updated = { ...s, name: name.trim(), color };
-        return updated;
-      }
-      return s;
-    });
-    if (!updated) throw new Error('Subject not found');
-    await writeList(SUBJECTS_KEY, next);
-    return updated;
+    const ref = doc(db, SUBJECTS_COL, id);
+    await updateDoc(ref, { name: name.trim(), color });
+    const snap = await getDoc(ref);
+    if (!snap.exists()) throw new Error('Subject not found');
+    return { id: snap.id, ...(snap.data() as Omit<Subject, 'id'>) };
   },
 
   async deleteSubject(subjectId: string): Promise<void> {
-    const questions = await readList<Question>(QUESTIONS_KEY);
-    const hasQuestions = questions.some((q) => q.subjectId === subjectId);
-
-    if (hasQuestions) {
+    const qSnap = await getDocs(
+      query(collection(db, QUESTIONS_COL), where('subjectId', '==', subjectId))
+    );
+    if (!qSnap.empty) {
       throw new Error(
         'Cannot delete this subject because it has saved questions. Delete those questions first.'
       );
     }
 
-    const subjects = await readList<Subject>(SUBJECTS_KEY);
-    const modules = await readList<Module>(MODULES_KEY);
-
-    await writeList(SUBJECTS_KEY, subjects.filter((s) => s.id !== subjectId));
-    await writeList(MODULES_KEY, modules.filter((m) => m.subjectId !== subjectId));
+    const modSnap = await getDocs(
+      query(collection(db, MODULES_COL), where('subjectId', '==', subjectId))
+    );
+    await Promise.all(modSnap.docs.map((m) => deleteDoc(m.ref)));
+    await deleteDoc(doc(db, SUBJECTS_COL, subjectId));
   },
 
-  
+  //  MODULES 
   async getModules(subjectIds: string[]): Promise<Module[]> {
-    const all = await readList<Module>(MODULES_KEY);
-    return all
-      .filter((m) => subjectIds.includes(m.subjectId))
-      .sort((a, b) => a.createdAt - b.createdAt);
+    if (subjectIds.length === 0) return [];
+    const results: Module[] = [];
+
+    // Firestore 
+    for (let i = 0; i < subjectIds.length; i += 30) {
+      const chunk = subjectIds.slice(i, i + 30);
+      const snap = await getDocs(
+        query(collection(db, MODULES_COL), where('subjectId', 'in', chunk))
+      );
+      snap.docs.forEach((d) => {
+        results.push({ id: d.id, ...(d.data() as Omit<Module, 'id'>) });
+      });
+    }
+
+    return results.sort((a, b) => a.createdAt - b.createdAt);
   },
 
   async createModule(subjectId: string, name: string): Promise<Module> {
-    const all = await readList<Module>(MODULES_KEY);
-    const newModule: Module = {
-      id: `mod_${Date.now()}`,
+    const payload = {
       subjectId,
       name: name.trim(),
       createdAt: Date.now(),
     };
-    await writeList(MODULES_KEY, [...all, newModule]);
-    return newModule;
+    const ref = await addDoc(collection(db, MODULES_COL), payload);
+    return { id: ref.id, ...payload };
   },
 
   async deleteModule(moduleId: string): Promise<void> {
-    const questions = await readList<Question>(QUESTIONS_KEY);
-    const hasQuestions = questions.some((q) => q.moduleId === moduleId);
-
-    if (hasQuestions) {
+    const qSnap = await getDocs(
+      query(collection(db, QUESTIONS_COL), where('moduleId', '==', moduleId))
+    );
+    if (!qSnap.empty) {
       throw new Error(
         'Cannot delete this module because it has saved questions. Delete those questions first.'
       );
     }
 
-    const modules = await readList<Module>(MODULES_KEY);
-    await writeList(MODULES_KEY, modules.filter((m) => m.id !== moduleId));
+    await deleteDoc(doc(db, MODULES_COL, moduleId));
   },
 
-  
+  //  QUESTIONS 
   async getQuestions(userId: string): Promise<Question[]> {
-    const all = await readList<Question>(QUESTIONS_KEY);
-    return all
-      .filter((q) => q.userId === userId)
+    const q = query(collection(db, QUESTIONS_COL), where('userId', '==', userId));
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<Question, 'id'>) }))
       .sort((a, b) => b.createdAt - a.createdAt);
   },
 
   async createQuestion(question: Omit<Question, 'id' | 'createdAt'>): Promise<Question> {
-    const all = await readList<Question>(QUESTIONS_KEY);
-    const newQuestion: Question = {
+    const payload = stripUndefined({
       ...question,
-      id: `q_${Date.now()}`,
       createdAt: Date.now(),
-    };
-    await writeList(QUESTIONS_KEY, [newQuestion, ...all]);
-    return newQuestion;
+    }) as Omit<Question, 'id'>;
+
+    const ref = await addDoc(collection(db, QUESTIONS_COL), payload);
+    return { id: ref.id, ...payload };
   },
 
   async updateQuestion(id: string, updates: Partial<Question>): Promise<Question> {
-    const all = await readList<Question>(QUESTIONS_KEY);
-    let updated: Question | undefined;
-    const next = all.map((q) => {
-      if (q.id === id) {
-        updated = { ...q, ...updates };
-        return updated;
-      }
-      return q;
-    });
-    if (!updated) throw new Error('Question not found');
-    await writeList(QUESTIONS_KEY, next);
-    return updated;
+    const ref = doc(db, QUESTIONS_COL, id);
+    await updateDoc(ref, stripUndefined(updates));
+    const snap = await getDoc(ref);
+    if (!snap.exists()) throw new Error('Question not found');
+    return { id: snap.id, ...(snap.data() as Omit<Question, 'id'>) };
   },
 
   async deleteQuestion(questionId: string): Promise<void> {
-    const all = await readList<Question>(QUESTIONS_KEY);
-    await writeList(QUESTIONS_KEY, all.filter((q) => q.id !== questionId));
+    await deleteDoc(doc(db, QUESTIONS_COL, questionId));
   },
 };

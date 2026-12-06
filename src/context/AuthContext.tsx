@@ -18,17 +18,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const restoreSession = async () => {
-      try {
-        const savedUser = await authService.getCurrentUser();
-        setUser(savedUser);
-      } catch (error) {
-        console.error('Failed to restore session:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    restoreSession();
+    const unsubscribe = authService.subscribeToAuthChanges((currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return unsubscribe;
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -47,8 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateProfile = async (newName: string) => {
-    if (!user) return;
-    const updatedUser = await authService.updateProfile(user.uid, newName);
+    const updatedUser = await authService.updateProfile(newName);
     setUser(updatedUser);
   };
 
