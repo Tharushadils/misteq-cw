@@ -9,7 +9,10 @@ interface AuthContextType {
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (newName: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
 }
+
+
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -40,13 +43,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+  const resetPassword = async (email: string) => {
+    await authService.resetPassword(email);
+  };
+
   const updateProfile = async (newName: string) => {
     const updatedUser = await authService.updateProfile(newName);
     setUser(updatedUser);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );

@@ -6,6 +6,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StatusBar,
@@ -22,11 +23,15 @@ const HERO_IMAGE = require('../../assets/images/login-boy.png');
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, resetPassword } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const [resetModalVisible, setResetModalVisible] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [sendingReset, setSendingReset] = useState(false);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -41,6 +46,32 @@ export default function LoginScreen() {
       Alert.alert('Login Failed', error.message || 'Invalid credentials.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openResetModal = () => {
+    setResetEmail(email.trim());
+    setResetModalVisible(true);
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetEmail.trim()) {
+      Alert.alert('Missing Email', 'Please enter your registered email address.');
+      return;
+    }
+
+    setSendingReset(true);
+    try {
+      await resetPassword(resetEmail.trim());
+      setResetModalVisible(false);
+      Alert.alert(
+        'Reset Link Sent',
+        'Check your email inbox (or spam folder) for the password reset link.'
+      );
+    } catch (error: any) {
+      Alert.alert('Reset Failed', error.message || 'Could not send password reset email.');
+    } finally {
+      setSendingReset(false);
     }
   };
 
@@ -94,11 +125,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.bottomCard}>
-            <TouchableOpacity
-              onPress={() =>
-                Alert.alert('Reset Password', 'Password reset is available once cloud auth is enabled.')
-              }
-            >
+            <TouchableOpacity onPress={openResetModal}>
               <Text style={styles.forgotText}>Forgot Password?</Text>
             </TouchableOpacity>
 
@@ -128,6 +155,48 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal visible={resetModalVisible} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Reset Password</Text>
+            <Text style={styles.modalSubtitle}>
+              Enter your email address and we'll send you a link to reset your password.
+            </Text>
+
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Email Address"
+              placeholderTextColor="#8E8680"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={resetEmail}
+              onChangeText={setResetEmail}
+              autoFocus
+            />
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.cancelBtn}
+                onPress={() => setResetModalVisible(false)}
+              >
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.sendBtn, sendingReset && { opacity: 0.6 }]}
+                onPress={handleResetPassword}
+                disabled={sendingReset}
+              >
+                {sendingReset ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.sendBtnText}>Send Link</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -261,5 +330,70 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#7A8B89',
     letterSpacing: 0.4,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(18, 18, 18, 0.55)',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    backgroundColor: '#F3E8E2',
+    borderRadius: 26,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: '#E5D6CE',
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#121212',
+    marginBottom: 6,
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: '#5B7472',
+    lineHeight: 19,
+    marginBottom: 16,
+  },
+  modalInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.2,
+    borderColor: '#2B2B2B',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    height: 48,
+    color: '#1E1E1E',
+    fontSize: 15,
+    marginBottom: 20,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
+  },
+  cancelBtn: {
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 20,
+    backgroundColor: '#F5C19E',
+    borderWidth: 1,
+    borderColor: '#D8A382',
+  },
+  cancelBtnText: {
+    color: '#3B5956',
+    fontWeight: '700',
+  },
+  sendBtn: {
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: 20,
+    backgroundColor: '#FF7417',
+    minWidth: 100,
+    alignItems: 'center',
+  },
+  sendBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
 });

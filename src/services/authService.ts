@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updateProfile as firebaseUpdateProfile,
@@ -36,6 +37,14 @@ export const authService = {
       name: name.trim(),
       email: credential.user.email || email.trim().toLowerCase(),
     };
+  },
+
+  async resetPassword(email: string): Promise<void> {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      throw new Error('Please enter your email address.');
+    }
+    await sendPasswordResetEmail(auth, normalizedEmail);
   },
 
   async login(email: string, password: string): Promise<User> {
