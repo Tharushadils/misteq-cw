@@ -52,15 +52,30 @@ export default function SubjectsScreen() {
   };
 
   const handleSaveSubject = async () => {
-    if (!subjectName.trim()) {
+    const trimmedName = subjectName.trim();
+    if (!trimmedName) {
       Alert.alert('Required', 'Please enter a subject name.');
       return;
     }
 
+    const isDuplicate = subjects.some(
+      (s) =>
+        s.name.trim().toLowerCase() === trimmedName.toLowerCase() &&
+        s.id !== editingSubject?.id
+    );
+
+    if (isDuplicate) {
+      Alert.alert(
+        'Duplicate Subject',
+        `A subject named "${trimmedName}" already exists.`
+      );
+      return;
+    }
+
     if (editingSubject) {
-      await editSubject(editingSubject.id, subjectName, selectedColor);
+      await editSubject(editingSubject.id, trimmedName, selectedColor);
     } else {
-      await addSubject(subjectName, selectedColor);
+      await addSubject(trimmedName, selectedColor);
     }
     setModalVisible(false);
   };
@@ -95,8 +110,24 @@ export default function SubjectsScreen() {
   };
 
   const handleAddModule = async (subjectId: string) => {
-    if (!moduleInput.trim()) return;
-    await addModule(subjectId, moduleInput);
+    const trimmedName = moduleInput.trim();
+    if (!trimmedName) return;
+
+    const isDuplicate = modules.some(
+      (m) =>
+        m.subjectId === subjectId &&
+        m.name.trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      Alert.alert(
+        'Duplicate Module',
+        `Module "${trimmedName}" already exists in this subject.`
+      );
+      return;
+    }
+
+    await addModule(subjectId, trimmedName);
     setModuleInput('');
   };
 
