@@ -1,8 +1,35 @@
-
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StatusBar, StyleSheet, View } from 'react-native';
+
+const INTRO_GIF = require('../../assets/images/intro.gif');
 
 export default function TabLayout() {
+  const [showIntro, setShowIntro] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowIntro(false);
+    }, 5000); // 5 seconds
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showIntro) {
+    return (
+      <View style={styles.introContainer}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FF7417" />
+        <Image
+          source={INTRO_GIF}
+          style={styles.gif}
+          contentFit="contain" 
+        />
+      </View>
+    );
+  }
+
   return (
     <Tabs
       screenOptions={{
@@ -96,3 +123,16 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  introContainer: {
+    flex: 1,
+    backgroundColor: '#FF7417', 
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  gif: {
+    width: '100%',
+    height: '100%',
+  },
+});
