@@ -29,6 +29,8 @@ import { useMistakes } from '../../src/context/MistakeContext';
 import { mediaService } from '../../src/services/mediaService';
 import { ocrService } from '../../src/services/ocrService';
 import { MCQOption } from '../../src/types/models';
+import { useAlert } from '../../src/context/AlertContext';
+
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -42,6 +44,7 @@ const createInitialOptions = (): MCQOption[] => [
 export default function AddQuestionScreen() {
   const router = useRouter();
   const { subjects, modules, addQuestion } = useMistakes();
+  const { showAlert } = useAlert();
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('');
   const [selectedModuleId, setSelectedModuleId] = useState<string>('');
@@ -69,7 +72,11 @@ export default function AddQuestionScreen() {
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
-      Alert.alert('Permission Needed', `Please allow ${source} access to scan questions.`);
+      showAlert({
+        title: 'Permission Needed',
+        message: `Please allow ${source} access to scan questions.`,
+        type: 'warning',
+      });
       return;
     }
 
@@ -86,10 +93,11 @@ export default function AddQuestionScreen() {
       const ocr = await ocrService.scanQuestionImage(imageUri);
 
       if (ocr.isBlurry) {
-        Alert.alert(
-          'Blurry Image Detected',
-          ocr.blurReason || 'The photo is too blurry to read clearly. Please retake a sharper photo.'
-        );
+        showAlert({
+          title: 'Blurry Image Detected',
+          message: 'The photo is too blurry to read clearly. Please retake a sharper photo.',
+          type: 'warning',
+        });
         return;
       }
 
@@ -105,17 +113,22 @@ export default function AddQuestionScreen() {
       }
 
       if (ocr.hasDiagram) {
-        Alert.alert(
-          'Diagram Detected',
-          'We detected a diagram in this question. Would you like to attach this image as the diagram?',
-          [
-            { text: 'No', style: 'cancel' },
-            { text: 'Attach Image', onPress: () => setDiagramUri(imageUri) },
-          ]
-        );
+        showAlert({
+        title: 'Diagram Detected',
+        message: 'We detected a diagram in this question. Would you like to attach this image as the diagram?',
+        type: 'info',
+        buttons: [
+          { text: 'No', style: 'cancel' },
+          { text: 'Attach Image', onPress: () => setDiagramUri(imageUri) },
+        ],
+      });
       }
     } catch (error: any) {
-      Alert.alert('Scan Failed', error.message || 'Could not process image.');
+      showAlert({
+        title: 'Scan Failed',
+        message:  'Could not process image.',
+        type: 'error',
+      });
     } finally {
       setScanning(false);
     }
@@ -128,7 +141,11 @@ export default function AddQuestionScreen() {
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
-      Alert.alert('Permission Needed', `Please allow ${source} access.`);
+      showAlert({
+        title: 'Permission Needed',
+        message: `Please allow ${source} access.`,
+        type: 'warning',
+      });
       return;
     }
 
@@ -170,7 +187,11 @@ export default function AddQuestionScreen() {
     try {
       const status = await AudioModule.requestRecordingPermissionsAsync();
       if (!status.granted) {
-        Alert.alert('Permission Needed', 'Please allow microphone access to record explanations.');
+        showAlert({
+          title: 'Permission Needed',
+          message: 'Please allow microphone access to record explanations.',
+          type: 'warning',
+        });
         return;
       }
 
@@ -183,7 +204,11 @@ export default function AddQuestionScreen() {
       audioRecorder.record();
       setIsRecording(true);
     } catch {
-      Alert.alert('Recording Error', 'Could not start voice recording.');
+      showAlert({
+        title: 'Recording Error',
+        message: 'Could not start voice recording.',
+        type: 'error',
+      });
     }
   };
 
@@ -195,7 +220,11 @@ export default function AddQuestionScreen() {
         setVoiceUri(audioRecorder.uri);
       }
     } catch {
-      Alert.alert('Recording Error', 'Could not save voice recording.');
+      showAlert({
+        title: 'Recording Error',
+        message: 'Could not save voice recording.',
+        type: 'error',
+      });
     }
   };
 
@@ -214,21 +243,37 @@ export default function AddQuestionScreen() {
         player.play();
       }
     } catch {
-      Alert.alert('Playback Error', 'Could not play voice note.');
+      showAlert({
+        title: 'Playback Error',
+        message: 'Could not play voice note.',
+        type: 'error',
+      });
     }
   };
 
   const handleSave = async () => {
     if (!selectedSubjectId || !selectedModuleId) {
-      Alert.alert('Missing Category', 'Please select both a Subject and a Module.');
+      showAlert({
+        title: 'Missing Category',
+        message: 'Please select both a Subject and a Module.',
+        type: 'warning',
+      });
       return;
     }
     if (!questionText.trim()) {
-      Alert.alert('Missing Question', 'Please enter or scan the question text.');
+      showAlert({
+        title: 'Missing Question',
+        message: 'Please enter or scan the question text.',
+        type: 'warning',
+      });
       return;
     }
     if (options.some((o) => !o.text.trim())) {
-      Alert.alert('Incomplete Options', 'Please fill in all answer options.');
+      showAlert({
+        title: 'Incomplete Options',
+        message: 'Please fill in all answer options.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -260,11 +305,17 @@ export default function AddQuestionScreen() {
       setVoiceUri(undefined);
       setNotes('');
 
-      Alert.alert('Saved!', 'Mistake added to your bank.', [
-        { text: 'OK', onPress: () => router.push('/(tabs)') },
-      ]);
+      showAlert({
+        title: 'Saved!',
+        message: 'Mistake added to your bank.',
+        type: 'success',
+      });
     } catch {
-      Alert.alert('Save Failed', 'Could not save the question.');
+      showAlert({
+        title: 'Save Failed',
+        message: 'Could not save the question.',
+        type: 'error',
+      });
     } finally {
       setSaving(false);
     }

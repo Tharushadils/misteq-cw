@@ -3,6 +3,8 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-au
 import React, { useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Question } from '../types/models';
+import { useAlert } from '../../src/context/AlertContext';
+
 
 interface QuestionCardProps {
   question: Question;
@@ -22,6 +24,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onDelete,
 }) => {
   const [showAnswer, setShowAnswer] = useState(false);
+  const { showAlert } = useAlert();
 
   const player = useAudioPlayer(
     question.voiceNoteUri ? { uri: question.voiceNoteUri } : null
@@ -43,15 +46,24 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         player.play();
       }
     } catch {
-      Alert.alert('Audio Error', 'Could not play voice note.');
+      showAlert({
+        title: 'Audio Error',
+        message: 'Could not play voice note.',
+        type: 'error',
+      });
     }
   };
 
   const confirmDelete = () => {
-    Alert.alert('Delete Mistake', 'Remove this question from your mistake bank?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => onDelete(question) },
-    ]);
+    showAlert({
+      title: 'Delete Mistake',
+      message: 'Remove this question from your mistake bank?',
+      type: 'warning',
+      buttons: [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => onDelete(question) },
+      ],
+    });
   };
 
   const isMastered = question.status === 'mastered';

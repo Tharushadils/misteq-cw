@@ -17,12 +17,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
+import { useAlert } from '../../src/context/AlertContext';
+
 
 const HERO_IMAGE = require('../../assets/images/register-girl.png');
 
 export default function RegisterScreen() {
   const router = useRouter();
   const { register } = useAuth();
+  const { showAlert } = useAlert();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -33,19 +36,35 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!fullName.trim() || !email.trim() || !password.trim() || !confirmPassword.trim()) {
-      Alert.alert('Missing Fields', 'Please fill in all fields.');
+      showAlert({
+        title: 'Missing Fields',
+        message: 'Please fill in all fields.',
+        type: 'warning',
+      });
       return;
     }
     if (password !== confirmPassword) {
-      Alert.alert('Password Mismatch', 'Passwords do not match.');
+      showAlert({
+        title: 'Password Mismatch',
+        message: 'Passwords do not match.',
+        type: 'warning',
+      });
       return;
     }
     if (password.length < 6) {
-      Alert.alert('Weak Password', 'Password must be at least 6 characters.');
+      showAlert({
+        title: 'Weak Password',
+        message: 'Password must be at least 6 characters.',
+        type: 'warning',
+      });
       return;
     }
     if (!agreed) {
-      Alert.alert('Terms & Privacy', 'Please agree to the Terms & Privacy policy to continue.');
+      showAlert({
+        title: 'Terms & Privacy',
+        message: 'Please agree to the Terms & Privacy policy to continue.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -53,7 +72,11 @@ export default function RegisterScreen() {
     try {
       await register(fullName.trim(), email.trim(), password);
     } catch (error: any) {
-      Alert.alert('Registration Failed', error.message || 'Could not create account.');
+      showAlert({
+        title: 'Registration Failed',
+        message: 'Could not create account.',
+        type: 'error',
+      });
     } finally {
       setLoading(false);
     }

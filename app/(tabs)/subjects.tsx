@@ -14,6 +14,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMistakes } from '../../src/context/MistakeContext';
 import { Subject } from '../../src/types/models';
+import { useAlert } from '../../src/context/AlertContext';
+
 
 const COLORS = ['#FF7417', '#EC4899', '#10B981', '#F59E0B', '#06B6D4', '#8B5CF6'];
 
@@ -31,6 +33,7 @@ export default function SubjectsScreen() {
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [moduleInput, setModuleInput] = useState('');
+  const { showAlert } = useAlert();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
@@ -54,7 +57,11 @@ export default function SubjectsScreen() {
   const handleSaveSubject = async () => {
     const trimmedName = subjectName.trim();
     if (!trimmedName) {
-      Alert.alert('Required', 'Please enter a subject name.');
+      showAlert({
+        title: 'Required',
+        message: 'Please enter a subject name.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -65,10 +72,11 @@ export default function SubjectsScreen() {
     );
 
     if (isDuplicate) {
-      Alert.alert(
-        'Duplicate Subject',
-        `A subject named "${trimmedName}" already exists.`
-      );
+      showAlert({
+        title: 'Duplicate Subject',
+        message: `A subject named "${trimmedName}" already exists.`,
+        type: 'warning',
+      });
       return;
     }
 
@@ -81,10 +89,11 @@ export default function SubjectsScreen() {
   };
 
   const confirmDeleteSubject = (subject: Subject) => {
-    Alert.alert(
-      'Delete Subject',
-      `Are you sure you want to delete "${subject.name}"?`,
-      [
+    showAlert({
+      title: 'Delete Subject',
+      message: `Are you sure you want to delete "${subject.name}"?`,
+      type: 'warning',
+      buttons: [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
@@ -93,19 +102,27 @@ export default function SubjectsScreen() {
             try {
               await removeSubject(subject.id);
             } catch (error: any) {
-              Alert.alert('Cannot Delete', error.message || 'Could not delete subject.');
+              showAlert({
+                title: 'Cannot Delete',
+                message:  'Could not delete subject.',
+                type: 'error',
+              });
             }
           },
         },
-      ]
-    );
+      ],
+    });
   };
 
   const handleDeleteModule = async (moduleId: string) => {
     try {
       await removeModule(moduleId);
     } catch (error: any) {
-      Alert.alert('Cannot Delete', error.message || 'Could not delete module.');
+      showAlert({
+        title: 'Cannot Delete',
+        message: 'Could not delete module.',
+        type: 'error',
+      });
     }
   };
 
@@ -120,10 +137,11 @@ export default function SubjectsScreen() {
     );
 
     if (isDuplicate) {
-      Alert.alert(
-        'Duplicate Module',
-        `Module "${trimmedName}" already exists in this subject.`
-      );
+      showAlert({
+        title: 'Duplicate Module',
+        message: `Module "${trimmedName}" already exists in this subject.`,
+        type: 'warning',
+      });
       return;
     }
 

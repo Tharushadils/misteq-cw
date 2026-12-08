@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { MistakeProvider } from '../src/context/MistakeContext';
+import { AlertProvider } from '../src/context/AlertContext';
 
 function RootNavigator() {
   const { user, loading } = useAuth();
@@ -40,11 +41,13 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <MistakeProvider>
-          <RootNavigator />
-        </MistakeProvider>
-      </AuthProvider>
+      <AlertProvider>
+        <AuthProvider>
+          <MistakeProvider>
+            <RootNavigator />
+          </MistakeProvider>
+        </AuthProvider>
+      </AlertProvider>
     </SafeAreaProvider>
   );
 }

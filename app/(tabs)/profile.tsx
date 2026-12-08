@@ -14,10 +14,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { useMistakes } from '../../src/context/MistakeContext';
+import { useAlert } from '../../src/context/AlertContext';
+
 
 export default function ProfileScreen() {
   const { user, logout, updateProfile } = useAuth();
   const { subjects, modules, questions } = useMistakes();
+  const { showAlert } = useAlert();
 
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [nameInput, setNameInput] = useState(user?.name || '');
@@ -43,7 +46,11 @@ export default function ProfileScreen() {
 
   const handleSaveName = async () => {
     if (!nameInput.trim()) {
-      Alert.alert('Required', 'Please enter your name.');
+      showAlert({
+        title: 'Required',
+        message: 'Please enter your name.',
+        type: 'warning',
+      });
       return;
     }
     setSaving(true);
@@ -51,17 +58,26 @@ export default function ProfileScreen() {
       await updateProfile(nameInput.trim());
       setEditModalVisible(false);
     } catch (error: any) {
-      Alert.alert('Update Failed', error.message || 'Could not update profile.');
+      showAlert({
+        title: 'Update Failed',
+        message: 'Could not update profile.',
+        type: 'error',
+      });
     } finally {
       setSaving(false);
     }
   };
 
   const confirmLogout = () => {
-    Alert.alert('Log Out', 'Are you sure you want to log out of MisteQ?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log Out', style: 'destructive', onPress: logout },
-    ]);
+    showAlert({
+      title: 'Log Out',
+      message: 'Are you sure you want to log out of MisteQ?',
+      type: 'warning',
+      buttons: [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Log Out', style: 'destructive', onPress: logout },
+      ],
+    });
   };
 
   return (

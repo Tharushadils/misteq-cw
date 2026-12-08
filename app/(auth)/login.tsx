@@ -18,12 +18,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
+import { useAlert } from '../../src/context/AlertContext';
 
 const HERO_IMAGE = require('../../assets/images/login-boy.png');
+
 
 export default function LoginScreen() {
   const router = useRouter();
   const { login, resetPassword } = useAuth();
+  const { showAlert } = useAlert();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +38,11 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Missing Fields', 'Please enter both email and password.');
+      showAlert({
+        title: 'Missing Fields',
+        message: 'Please enter both email and password.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -43,7 +50,11 @@ export default function LoginScreen() {
     try {
       await login(email.trim(), password);
     } catch (error: any) {
-      Alert.alert('Login Failed', error.message || 'Invalid credentials.');
+      showAlert({
+        title: 'Login Failed',
+        message: 'Invalid credentials.',
+        type: 'error',
+      });
     } finally {
       setLoading(false);
     }
@@ -56,7 +67,11 @@ export default function LoginScreen() {
 
   const handleResetPassword = async () => {
     if (!resetEmail.trim()) {
-      Alert.alert('Missing Email', 'Please enter your registered email address.');
+      showAlert({
+        title: 'Missing Email',
+        message: 'Please enter your registered email address.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -64,12 +79,17 @@ export default function LoginScreen() {
     try {
       await resetPassword(resetEmail.trim());
       setResetModalVisible(false);
-      Alert.alert(
-        'Reset Link Sent',
-        'Check your email inbox (or spam folder) for the password reset link.'
-      );
+      showAlert({
+        title: 'Reset Link Sent',
+        message: 'Check your email inbox (or spam folder) for the password reset link.',
+        type: 'success',
+      });
     } catch (error: any) {
-      Alert.alert('Reset Failed', error.message || 'Could not send password reset email.');
+      showAlert({
+        title: 'Reset Failed',
+        message:'Could not send password reset email.',
+        type: 'error',
+      });
     } finally {
       setSendingReset(false);
     }
