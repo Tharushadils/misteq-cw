@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -17,11 +16,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '../../src/context/AuthContext';
 import { useAlert } from '../../src/context/AlertContext';
+import { useAuth } from '../../src/context/AuthContext';
 
 const HERO_IMAGE = require('../../assets/images/login-boy.png');
-
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -30,6 +28,7 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const [resetModalVisible, setResetModalVisible] = useState(false);
@@ -85,9 +84,15 @@ export default function LoginScreen() {
         type: 'success',
       });
     } catch (error: any) {
+      let msg = 'Could not send password reset email.';
+      if (error?.code === 'auth/user-not-found') {
+        msg = 'No account found with this email address.';
+      } else if (error?.code === 'auth/invalid-email') {
+        msg = 'Please enter a valid email address.';
+      }
       showAlert({
         title: 'Reset Failed',
-        message:'Could not send password reset email.',
+        message: msg,
         type: 'error',
       });
     } finally {
@@ -136,10 +141,17 @@ export default function LoginScreen() {
                   style={styles.input}
                   placeholder="Password"
                   placeholderTextColor="#FFE0C8"
-                  secureTextEntry
+                  secureTextEntry={!showPassword}
                   value={password}
                   onChangeText={setPassword}
                 />
+                <TouchableOpacity onPress={() => setShowPassword((prev) => !prev)} hitSlop={8}>
+                  <Ionicons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color="#FFE0C8"
+                  />
+                </TouchableOpacity>
               </View>
             </View>
           </View>
