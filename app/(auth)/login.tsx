@@ -80,7 +80,7 @@ export default function LoginScreen() {
       setResetModalVisible(false);
       showAlert({
         title: 'Reset Link Sent',
-        message: 'Check your email inbox (or spam folder) for the password reset link.',
+        message: 'If an account exists for this email, a password reset link has been sent.Check your email inbox (or spam folder) for the password reset link.',
         type: 'success',
       });
     } catch (error: any) {
