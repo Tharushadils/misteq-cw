@@ -3,11 +3,14 @@ import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const INTRO_GIF = require('../../assets/images/intro.gif');
 
 export default function TabLayout() {
   const [showIntro, setShowIntro] = useState(true);
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 8);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -24,7 +27,7 @@ export default function TabLayout() {
         <Image
           source={INTRO_GIF}
           style={styles.gif}
-          contentFit="contain" 
+          contentFit="contain"
         />
       </View>
     );
@@ -38,8 +41,8 @@ export default function TabLayout() {
           backgroundColor: '#FFFFFF',
           borderTopColor: '#E5D6CE',
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 8,
+          height: 56 + bottomPadding,
+          paddingBottom: bottomPadding,
           paddingTop: 6,
           elevation: 8,
           shadowColor: '#000',
@@ -127,7 +130,7 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   introContainer: {
     flex: 1,
-    backgroundColor: '#FF7417', 
+    backgroundColor: '#FF7417',
     justifyContent: 'center',
     alignItems: 'center',
   },
