@@ -14,7 +14,7 @@
       "package": "com.sofengiee.misteq",
       "adaptiveIcon": {
         "backgroundColor": "#FF7417",
-        "foregroundImage": "./assets/images/logo.jpeg"
+        "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
