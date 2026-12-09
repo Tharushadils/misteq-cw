@@ -5,6 +5,11 @@
   <p>
     A cross-platform mobile application built with <strong>React Native (Expo)</strong>, <strong>Firebase</strong>, and <strong>OCR.space</strong> to help students capture, organize, and master missed Multiple-Choice Questions (MCQs).
   </p>
+  <p>
+    <a href="https://misteq.vercel.app/" target="_blank">
+      <img src="https://img.shields.io/badge/Download_APK-misteq.vercel.app-FF7417?style=for-the-badge&logo=android&logoColor=white" alt="Download MisteQ APK" />
+    </a>
+  </p>
 </div>
 
 ---
@@ -12,6 +17,16 @@
 ## 📱 Overview
 
 **MisteQ** (by Sofengiee) is a student productivity and exam-revision mobile app designed to turn past MCQ mistakes into active study material. Instead of letting wrong answers get lost in notebooks, students can scan or enter missed questions, preserve accompanying diagrams, record voice-note explanations, organize everything by subject and module, and run randomized 10-question daily practice workouts.
+
+---
+
+## 📲 Download App
+
+Download the Android APK (Educational Preview) directly from our official download portal:
+
+👉 **[Download MisteQ APK — https://misteq.vercel.app/](https://misteq.vercel.app/)**
+
+> **Note:** This build is currently released for educational purposes only. The official **Google Play Store** release is coming soon.
 
 ---
 
@@ -108,55 +123,3 @@ misteq/
 ├── screenshots/               # App screenshots for documentation
 ├── app.json                   # Expo & Android build configuration
 └── eas.json                   # EAS Build profiles
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+ recommended)
-- [Expo CLI](https://docs.expo.dev/) & Expo Go app (for development testing)
-- A configured [Firebase](https://console.firebase.google.com/) project with **Authentication (Email/Password)** and **Cloud Firestore** enabled
-- A free API key from [OCR.space](https://ocr.space/ocrapi)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/misteq.git
-   cd misteq
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure Firebase & OCR.space API**
-   - Add your Firebase credentials in `src/services/firebaseConfig.ts`.
-   - Add your OCR.space API key in your `.env` file (e.g., `EXPO_PUBLIC_OCR_SPACE_API_KEY=your_api_key`) or your OCR service configuration to enable Camera/Gallery scanning.
-
-4. **Run the development server**
-   ```bash
-   npx expo start
-   ```
-   Scan the QR code with **Expo Go** (Android/iOS) or press `a` to launch on an Android emulator.
-
----
-
-## 📦 Building the Android APK
-
-This project is configured with **EAS Build** to generate a standalone installable `.apk` file:
-
-```bash
-npm install -g eas-cli
-eas login
-eas build -p android --profile preview
-```
-
----
-
-## 📄 License
-
-Developed as a Mobile Application Development coursework project — **MisteQ by Sofengiee**.
