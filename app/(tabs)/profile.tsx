@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
-  Alert,
+  Linking,
   Modal,
   ScrollView,
   StatusBar,
@@ -12,10 +12,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAlert } from '../../src/context/AlertContext';
 import { useAuth } from '../../src/context/AuthContext';
 import { useMistakes } from '../../src/context/MistakeContext';
-import { useAlert } from '../../src/context/AlertContext';
 
+const MISTEQ_WEB_URL = 'https://misteq.vercel.app/';
+const SOFENGIEE_WEB_URL = 'https://sofengiee.vercel.app/';
 
 export default function ProfileScreen() {
   const { user, logout, updateProfile } = useAuth();
@@ -23,6 +25,7 @@ export default function ProfileScreen() {
   const { showAlert } = useAlert();
 
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [aboutModalVisible, setAboutModalVisible] = useState(false);
   const [nameInput, setNameInput] = useState(user?.name || '');
   const [saving, setSaving] = useState(false);
 
@@ -78,6 +81,18 @@ export default function ProfileScreen() {
         { text: 'Log Out', style: 'destructive', onPress: logout },
       ],
     });
+  };
+
+  const openLink = async (url: string) => {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      showAlert({
+        title: 'Cannot Open Link',
+        message: 'Could not open the website right now.',
+        type: 'error',
+      });
+    }
   };
 
   return (
@@ -170,6 +185,21 @@ export default function ProfileScreen() {
 
             <View style={styles.rowDivider} />
 
+            <TouchableOpacity
+              style={styles.infoRow}
+              onPress={() => setAboutModalVisible(true)}
+            >
+              <View style={styles.infoLeft}>
+                <View style={styles.iconBox}>
+                  <Ionicons name="information-circle-outline" size={20} color="#FF7417" />
+                </View>
+                <Text style={styles.infoLabel}>About Us</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#8E8680" />
+            </TouchableOpacity>
+
+            <View style={styles.rowDivider} />
+
             <TouchableOpacity style={styles.infoRow} onPress={confirmLogout}>
               <View style={styles.infoLeft}>
                 <View style={[styles.iconBox, { backgroundColor: 'rgba(239,68,68,0.12)' }]}>
@@ -185,6 +215,7 @@ export default function ProfileScreen() {
         </ScrollView>
       </View>
 
+      {/* Edit Profile Modal */}
       <Modal visible={editModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
@@ -213,6 +244,78 @@ export default function ProfileScreen() {
                 disabled={saving}
               >
                 <Text style={styles.saveBtnText}>{saving ? 'Saving...' : 'Save'}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* About Us Modal */}
+      <Modal visible={aboutModalVisible} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.aboutHeader}>
+              <Text style={[styles.modalTitle, { marginBottom: 0 }]}>About MisteQ</Text>
+              <TouchableOpacity onPress={() => setAboutModalVisible(false)} hitSlop={8}>
+                <Ionicons name="close" size={24} color="#2F4846" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.versionBadge}>
+              <Ionicons name="school-outline" size={15} color="#FF7417" />
+              <Text style={styles.versionBadgeText}>Educational Version • v1.0.0</Text>
+            </View>
+
+            <ScrollView style={styles.aboutScroll} showsVerticalScrollIndicator={false}>
+              <Text style={styles.aboutText}>
+                MisteQ is a smart mistake bank built to help students turn missed MCQs into
+                mastered concepts. Capture questions via OCR or manual entry, attach diagrams
+                and voice explanations, organize by subject and module, and practice with
+                randomized daily workouts.
+              </Text>
+
+              <View style={styles.noticeBox}>
+                <Ionicons name="logo-google-playstore" size={18} color="#FF7417" />
+                <Text style={styles.noticeText}>
+                  This release is strictly for educational purposes. The original full version
+                  will be coming soon on the Google Play Store.
+                </Text>
+              </View>
+
+              <View style={styles.studioCard}>
+                <Text style={styles.studioLabel}>Developed by</Text>
+                <Text style={styles.studioName}>Sofengiee</Text>
+              </View>
+
+              <View style={styles.linkGroup}>
+                <TouchableOpacity
+                  style={styles.linkBtn}
+                  onPress={() => openLink(MISTEQ_WEB_URL)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="globe-outline" size={18} color="#FF7417" />
+                  <Text style={styles.linkBtnText}>MisteQ Website</Text>
+                  <Ionicons name="open-outline" size={16} color="#8E8680" />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.linkBtn}
+                  onPress={() => openLink(SOFENGIEE_WEB_URL)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="code-slash-outline" size={18} color="#FF7417" />
+                  <Text style={styles.linkBtnText}>Sofengiee Website</Text>
+                  <Ionicons name="open-outline" size={16} color="#8E8680" />
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.saveBtn}
+                onPress={() => setAboutModalVisible(false)}
+              >
+                <Text style={styles.saveBtnText}>Close</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -354,6 +457,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3E8E2',
     borderRadius: 26,
     padding: 24,
+    maxHeight: '82%',
     borderWidth: 1,
     borderColor: '#E5D6CE',
   },
@@ -387,4 +491,97 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF7417',
   },
   saveBtnText: { color: '#FFFFFF', fontWeight: '800' },
+  aboutHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  versionBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    backgroundColor: 'rgba(255, 116, 23, 0.14)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    marginBottom: 14,
+  },
+  versionBadgeText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#D95A00',
+  },
+  aboutScroll: {
+    marginBottom: 18,
+  },
+  aboutText: {
+    fontSize: 13.5,
+    color: '#3B5956',
+    lineHeight: 20,
+    marginBottom: 14,
+  },
+  noticeBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5D6CE',
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 14,
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 12.5,
+    color: '#5B7472',
+    lineHeight: 18,
+    fontWeight: '600',
+  },
+  studioCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#E5D6CE',
+    alignItems: 'center',
+  },
+  studioLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#7A8B89',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  studioName: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#121212',
+    marginTop: 2,
+  },
+  linkGroup: {
+    marginTop: 12,
+    gap: 10,
+  },
+  linkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5D6CE',
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  linkBtnText: {
+    flex: 1,
+    marginLeft: 10,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1E1E1E',
+  },
 });
