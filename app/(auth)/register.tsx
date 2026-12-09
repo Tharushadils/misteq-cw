@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StatusBar,
@@ -32,6 +33,7 @@ export default function RegisterScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
@@ -155,7 +157,10 @@ export default function RegisterScreen() {
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
               />
-              <TouchableOpacity onPress={() => setShowConfirmPassword((prev) => !prev)} hitSlop={8}>
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword((prev) => !prev)}
+                hitSlop={8}
+              >
                 <Ionicons
                   name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
                   size={20}
@@ -164,18 +169,26 @@ export default function RegisterScreen() {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
-              style={styles.termsRow}
-              onPress={() => setAgreed((prev) => !prev)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.checkbox, agreed && styles.checkboxChecked]}>
-                {agreed && <Ionicons name="checkmark" size={13} color="#FFFFFF" />}
-              </View>
+            <View style={styles.termsRow}>
+              <TouchableOpacity
+                onPress={() => setAgreed((prev) => !prev)}
+                activeOpacity={0.7}
+                hitSlop={8}
+              >
+                <View style={[styles.checkbox, agreed && styles.checkboxChecked]}>
+                  {agreed && <Ionicons name="checkmark" size={13} color="#FFFFFF" />}
+                </View>
+              </TouchableOpacity>
               <Text style={styles.termsText}>
-                I agree to the <Text style={styles.termsBold}>Terms & Privacy</Text>
+                I agree to the{' '}
+                <Text
+                  style={styles.termsBold}
+                  onPress={() => setTermsModalVisible(true)}
+                >
+                  Terms & Privacy
+                </Text>
               </Text>
-            </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
               style={[styles.signUpBtn, loading && { opacity: 0.7 }]}
@@ -200,6 +213,67 @@ export default function RegisterScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Terms & Privacy Modal */}
+      <Modal visible={termsModalVisible} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Terms & Privacy</Text>
+              <TouchableOpacity onPress={() => setTermsModalVisible(false)} hitSlop={8}>
+                <Ionicons name="close" size={24} color="#2F4846" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={true}>
+              <Text style={styles.policyHeading}>1. Educational Version</Text>
+<Text style={styles.policyText}>
+  This is an educational version of MisteQ by Sofengiee, developed as part of the developer's learning journey and for personal educational purposes. It serves as a study project designed to help students organize, review, and learn from their missed multiple-choice questions.
+
+The complete version of MisteQ is currently in development and is planned for release on the Google Play Store soon.
+</Text>
+
+              <Text style={styles.policyHeading}>2. Account & Data Storage</Text>
+              <Text style={styles.policyText}>
+                Your name, email address, subjects, modules, and saved MCQ text are securely stored
+                using Google Firebase Authentication and Cloud Firestore. We do not sell or share
+                your personal information with third parties.
+              </Text>
+
+              <Text style={styles.policyHeading}>3. Camera, Microphone & OCR</Text>
+              <Text style={styles.policyText}>
+                Camera and gallery permissions are used only when you choose to scan questions or
+                attach diagrams. Scanned images are temporarily sent to an OCR service to extract
+                question text. Diagrams and voice explanations are stored locally on your device.
+              </Text>
+
+              <Text style={styles.policyHeading}>4. User Responsibility</Text>
+              <Text style={styles.policyText}>
+                You are responsible for keeping your account credentials secure and ensuring that
+                any study material you upload is for your personal educational use.
+              </Text>
+            </ScrollView>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.closeBtn}
+                onPress={() => setTermsModalVisible(false)}
+              >
+                <Text style={styles.closeBtnText}>Close</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.acceptBtn}
+                onPress={() => {
+                  setAgreed(true);
+                  setTermsModalVisible(false);
+                }}
+              >
+                <Text style={styles.acceptBtnText}>Accept</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -301,7 +375,8 @@ const styles = StyleSheet.create({
   },
   termsBold: {
     fontWeight: '700',
-    color: '#2F4846',
+    color: '#FF7417',
+    textDecorationLine: 'underline',
   },
   signUpBtn: {
     width: '100%',
@@ -341,5 +416,74 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#7A8B89',
     letterSpacing: 0.4,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(18, 18, 18, 0.55)',
+    justifyContent: 'center',
+    padding: 22,
+  },
+  modalCard: {
+    backgroundColor: '#F3E8E2',
+    borderRadius: 26,
+    padding: 22,
+    maxHeight: '78%',
+    borderWidth: 1,
+    borderColor: '#E5D6CE',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#121212',
+  },
+  modalScroll: {
+    marginBottom: 18,
+  },
+  policyHeading: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#2F4846',
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  policyText: {
+    fontSize: 13,
+    color: '#5B7472',
+    lineHeight: 19,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
+  },
+  closeBtn: {
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: '#F5C19E',
+    borderWidth: 1,
+    borderColor: '#D8A382',
+  },
+  closeBtnText: {
+    color: '#3B5956',
+    fontWeight: '700',
+  },
+  acceptBtn: {
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: '#FF7417',
+    minWidth: 96,
+    alignItems: 'center',
+  },
+  acceptBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
 });
