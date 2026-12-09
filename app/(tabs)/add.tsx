@@ -82,8 +82,8 @@ export default function AddQuestionScreen() {
 
     const result =
       source === 'camera'
-        ? await ImagePicker.launchCameraAsync({ quality: 0.85 })
-        : await ImagePicker.launchImageLibraryAsync({ quality: 0.85 });
+        ? await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.85 })
+        : await ImagePicker.launchImageLibraryAsync({ allowsEditing: true, quality: 0.85 });
 
     if (result.canceled || !result.assets[0]) return;
 

@@ -276,7 +276,7 @@ export default function SubjectsScreen() {
               autoFocus
             />
 
-            <Text style={styles.label}>Badge Color</Text>
+            {/* <Text style={styles.label}>Badge Color</Text>
             <View style={styles.colorRow}>
               {COLORS.map((color) => (
                 <TouchableOpacity
@@ -289,7 +289,7 @@ export default function SubjectsScreen() {
                   onPress={() => setSelectedColor(color)}
                 />
               ))}
-            </View>
+            </View> */}
 
             <View style={styles.modalButtons}>
               <TouchableOpacity
